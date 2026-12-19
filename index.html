@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة احتمالات زيت الزيتون</title>
+<meta name="claude:search" content="صفحة عربية فصحى مبسطة لمنتج الزيتون: يدخل كمية زيته وسعره الحالي فيرى الفارق عن سعر مرجعي وطني قدره 10 دنانير للتر، وثلاثة احتمالات لأسعار الموسم (ضعيفة، مستقرة، مرتفعة) وما ينبغي فعله في كل احتمال، ويقارن بين بيع الكمية كلها الآن أو على دفعات. تشبه حاسبة قرارات بيع المحصول.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* خطة التصميم: زيتوني عميق على أرضية رمادية فاتحة، ثلاثة ألوان دلالية للاحتمالات، عمود واحد للهاتف */
+:root{--bg:#f3f5ee;--panel:#ffffff;--ink:#1f2a1a;--muted:#5d6a55;--line:#d9dfcf;--accent:#3f5f1c;--accent-ink:#ffffff;--weak:#9a3b1f;--stable:#46586b;--rise:#2a6a34;--weak-bg:#f8e9e3;--stable-bg:#e8edf2;--rise-bg:#e3f1e5;--font-d:"Noto Kufi Arabic","Tajawal",system-ui,sans-serif;--font-b:"Tajawal",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a11;--panel:#1d2619;--ink:#eef2e8;--muted:#a3b19a;--line:#33422d;--accent:#9cc45a;--accent-ink:#13200a;--weak:#f0a58b;--stable:#a9bccf;--rise:#8fd39a;--weak-bg:#3a2119;--stable-bg:#222c36;--rise-bg:#1b3320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a11;--panel:#1d2619;--ink:#eef2e8;--muted:#a3b19a;--line:#33422d;--accent:#9cc45a;--accent-ink:#13200a;--weak:#f0a58b;--stable:#a9bccf;--rise:#8fd39a;--weak-bg:#3a2119;--stable-bg:#222c36;--rise-bg:#1b3320;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:18px;line-height:1.75}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-d);margin:0;text-wrap:balance;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero h1{font-size:28px;font-weight:800}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:17px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 12px;margin-bottom:10px}
+</style>
+<header class="hero">
+  <span class="tag">زيت الزيتون 2026/27</span>
+  <h1>ماذا أفعل بزيتي هذا الموسم؟</h1>
+  <p>أدخل كمية زيتك وسعره اليوم، لترى الفارق عن السعر المرجعي الوطني، وثلاثة احتمالات للأسعار وكيف تتعامل مع كل منها.</p>
+</header>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card h2{font-size:20px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-weight:700;font-size:16px}
+.f small{color:var(--muted);font-size:14px;line-height:1.5}
+input[type=number],select{font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.unit{color:var(--muted);font-size:14px}
+</style>
+<section class="card" id="inputs" aria-labelledby="h-in">
+  <h2 id="h-in">1. بياناتك</h2>
+  <div class="f">
+    <label for="region">أين تبيع؟</label>
+    <select id="region">
+      <option value="7.75">الوسط والساحل (من 7 إلى 8.5 د/لتر)</option>
+      <option value="9.25">الشمال الغربي (من 9 إلى 9.5 د/لتر)</option>
+      <option value="custom">سعر آخر</option>
+    </select>
+    <small>أسعار المعاصر المنشورة في ديسمبر 2026. يمكنك تعديل السعر في الخانة التالية.</small>
+  </div>
+  <div class="grid">
+    <div class="f"><label for="price">السعر اليوم <span class="unit">(د/لتر)</span></label><input id="price" type="number" inputmode="decimal" min="0" step="0.05" value="7.75"></div>
+    <div class="f"><label for="ref">السعر المرجعي الوطني <span class="unit">(د/لتر)</span></label><input id="ref" type="number" inputmode="decimal" min="0" step="0.05" value="10"><small>القيمة المعتمدة 10 د للتر، ويمكن تعديلها.</small></div>
+    <div class="f"><label for="qty">كمية الزيت <span class="unit">(لتر)</span></label><input id="qty" type="number" inputmode="numeric" min="0" step="100" value="2000"></div>
+    <div class="f"><label for="months">مدة التخزين <span class="unit">(أشهر)</span></label><input id="months" type="number" inputmode="numeric" min="1" max="10" step="1" value="4"></div>
+    <div class="f"><label for="store">كلفة التخزين <span class="unit">(د/لتر/شهر)</span></label><input id="store" type="number" inputmode="decimal" min="0" step="0.01" value="0.05"><small>قيمة للتجربة. أدخل كلفتك الفعلية (المخزن، التمويل، النقص).</small></div>
+  </div>
+</section>
+
+<style>
+.gapbox{display:flex;flex-direction:column;gap:12px}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big b{font-family:var(--font-d);font-size:32px;font-variant-numeric:tabular-nums;line-height:1.2}
+.big span{font-size:16px;color:var(--muted)}
+.bar{position:relative;height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);border-radius:999px;display:block}
+.bar-l{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);direction:rtl}
+.dng{color:var(--weak)}
+.okk{color:var(--rise)}
+</style>
+<section class="card gapbox" id="gap" aria-labelledby="h-gap">
+  <h2 id="h-gap">2. الفارق عن السعر المرجعي الوطني</h2>
+  <div class="big"><b id="gap-val" class="dng">—</b><span id="gap-note">د للتر</span></div>
+  <div class="bar" role="img" aria-label="نسبة السعر الحالي من السعر المرجعي"><i id="gap-bar" style="width:0"></i></div>
+  <div class="bar-l"><span>0</span><span id="gap-ref-l">10 د</span></div>
+  <div class="msg" id="gap-msg">—</div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>المنطقة</th><th>السعر (د/لتر)</th><th>الفارق عن المرجعي (د/لتر)</th></tr></thead>
+      <tbody>
+        <tr><td>الوسط والساحل</td><td class="n">7 إلى 8.5</td><td class="n" id="g-c">—</td></tr>
+        <tr><td>الشمال الغربي</td><td class="n">9 إلى 9.5</td><td class="n" id="g-n">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="unit" style="margin:0">الفارق = السعر المرجعي − السعر الحالي. القيمة الموجبة تعني أن سعر المعصرة أقل من المرجعي.</p>
+</section>
+
+<style>
+.esr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.esr div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px}
+.esr b{display:block;font-family:var(--font-d);font-size:22px;font-variant-numeric:tabular-nums}
+</style>
+<section class="card" id="spain" aria-labelledby="h-es">
+  <h2 id="h-es">3. أثر سعر إسبانيا على سعرك</h2>
+  <p style="margin:0;color:var(--muted);font-size:16px">سعر الزيت في تونس يتبع سعر إسبانيا. مقارنة أسعار جيان بمتوسط سعر التصدير التونسي في المواسم الأربعة الأخيرة (أول 10 أشهر من كل موسم):</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>الموسم</th><th>تغير سعر جيان</th><th>تغير سعر تونس</th></tr></thead>
+      <tbody>
+        <tr><td>2022/23</td><td class="n">+64%</td><td class="n">+58%</td></tr>
+        <tr><td>2023/24</td><td class="n">+46%</td><td class="n">+56%</td></tr>
+        <tr><td>2024/25</td><td class="n">−44%</td><td class="n">−49%</td></tr>
+        <tr><td>2025/26</td><td class="n">−7%</td><td class="n">−6%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="hvnote">على مستوى الموسم يتحرك السعر التونسي تقريبًا بنفس نسبة السعر الإسباني (معامل نحو 1.06 على 5 مواسم). أما من شهر لآخر فالانتقال أضعف وغير منتظم (معامل نحو 0.4 على 12 شهرًا، والارتباط متوسط). العينة صغيرة، فهذه تقديرات للتقريب وليست قاعدة ثابتة. وسعر تونس هنا هو سعر التصدير (ONAGRI)، وسعر المعصرة يتبعه بعد أسابيع.</div>
+  <div class="grid">
+    <div class="f"><label for="es-beta-sel">كم ينتقل سعر إسبانيا إلى سعرك؟</label>
+      <select id="es-beta-sel">
+        <option value="0.4">انتقال جزئي خلال أشهر قليلة (0.4)</option>
+        <option value="1">انتقال كامل على مستوى الموسم (1.0)</option>
+        <option value="custom">قيمة أخرى</option>
+      </select></div>
+    <div class="f"><label for="es-beta">معامل الانتقال</label><input id="es-beta" type="number" inputmode="decimal" min="0" max="1.5" step="0.1" value="0.4"><small>0 = لا أثر، 1 = نفس النسبة.</small></div>
+    <div class="f" style="grid-column:1/-1"><label for="es-recent">تغير سعر إسبانيا الأخير <span class="unit">(%)</span></label><input id="es-recent" type="number" inputmode="decimal" step="0.1" value="-14.6"><small>سعر Poolred انخفض من 3.26 إلى 2.785 يورو للكغ خلال ثلاثة أسابيع (من 17–23 نوفمبر إلى 8–14 ديسمبر 2026).</small></div>
+  </div>
+  <div class="esr">
+    <div>سعرك المتوقع بالمعامل المختار<b id="es-res">—</b><span class="unit">د/لتر</span></div>
+    <div>المجال بين الانتقال الجزئي والكامل<b id="es-range">—</b><span class="unit">د/لتر</span></div>
+  </div>
+  <div class="msg" id="es-msg">—</div>
+  <p class="unit" style="margin:0">السعر المتوقع = سعرك اليوم × (1 + معامل الانتقال × تغير سعر إسبانيا). وتستعمل الاحتمالات في القسم التالي هذا المعامل نفسه.</p>
+</section>
+
+<style>
+.sc{border-radius:14px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.sc header{padding:12px 16px;display:flex;align-items:center;gap:10px}
+.sc header h3{font-size:19px;font-weight:700}
+.sc .ico{font-size:18px}
+.sc .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.sc.weak header{background:var(--weak-bg);color:var(--weak)}
+.sc.stable header{background:var(--stable-bg);color:var(--stable)}
+.sc.rise header{background:var(--rise-bg);color:var(--rise)}
+.sc .price{font-size:17px}
+.sc .price b{font-family:var(--font-d);font-size:20px;font-variant-numeric:tabular-nums}
+.sc .refgap{font-size:16px;color:var(--muted)}
+.sc .refgap b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.sc ul{margin:0;padding-inline-start:1.2em}
+.sc li{margin-bottom:6px}
+.sc .sig{font-size:16px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.badge{margin-inline-start:auto;font-size:13px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 10px}
+.chg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+.chg input{width:96px;padding:6px 10px;font-size:17px}
+</style>
+<section aria-labelledby="h-sc" style="display:flex;flex-direction:column;gap:14px">
+  <h2 id="h-sc" style="font-size:20px">4. الاحتمالات الثلاثة وكيفية التعامل معها</h2>
+  <p style="margin:0;color:var(--muted);font-size:16px">هذه احتمالات وليست توقعات مؤكدة. نسب تغير سعر إسبانيا فرضيات للتجربة، وتحسب الصفحة أثرها على سعرك بمعامل الانتقال المختار في القسم السابق.</p>
+
+  <article class="sc weak" id="sc-weak">
+    <header><span class="ico" aria-hidden="true">▼</span><h3>الأسعار تبقى ضعيفة أو تنخفض</h3><span class="badge">الأقرب اليوم</span></header>
+    <div class="body">
+      <div class="chg"><label for="es-weak">تغير سعر إسبانيا خلال المدة:</label><input id="es-weak" type="number" inputmode="numeric" step="1" value="-10"> <span class="unit">%</span></div>
+      <div class="refgap">أثره المتوقع على سعرك: <b data-ch="weak">—</b>%</div>
+      <div class="price">السعر بعد <span data-m>4</span> أشهر ≈ <b data-later="weak">—</b> د/لتر</div>
+      <div class="refgap">الفارق عن المرجعي: <b data-refgap="weak">—</b> د/لتر</div>
+      <ul>
+        <li>لا تنتظر ارتفاعًا قريبًا. بع جزءًا مبكرًا (من الثلث إلى النصف) لضمان السيولة.</li>
+        <li>قارن عروض ثلاثة مشترين على الأقل، ولا تقبل أول سعر يُعرض عليك.</li>
+        <li>بع على دفعات ولا تبع الكمية كلها دفعة واحدة.</li>
+        <li>في المواسم الستة التي انخفضت فيها الأسعار كان سعر سبتمبر أقل من سعر أكتوبر، أي أن من انتظر إلى آخر الموسم خسر.</li>
+      </ul>
+      <div class="sig"><b>الإشارة:</b> استمرار انخفاض سعر الزيت في إسبانيا أسبوعًا بعد أسبوع.</div>
+    </div>
+  </article>
+
+  <article class="sc stable" id="sc-stable">
+    <header><span class="ico" aria-hidden="true">■</span><h3>الأسعار تستقر</h3></header>
+    <div class="body">
+      <div class="price">السعر بعد <span data-m>4</span> أشهر ≈ <b data-later="stable">—</b> د/لتر</div>
+      <div class="refgap">الفارق عن المرجعي: <b data-refgap="stable">—</b> د/لتر</div>
+      <ul>
+        <li>بع على دفعات شهرية، فلا ربح كبير من التخزين الطويل.</li>
+        <li>ركّز على الجودة: الزيت النظيف منخفض الحموضة يُباع بسعر أفضل.</li>
+        <li>فكّر مع الجيران أو التعاونية في التعليب أو البيع المشترك.</li>
+        <li>في هذه الحالة تستهلك كلفة التخزين الربح، فاحسبها جيدًا.</li>
+      </ul>
+      <div class="sig"><b>الإشارة:</b> ثبات سعر إسبانيا عدة أسابيع.</div>
+    </div>
+  </article>
+
+  <article class="sc rise" id="sc-rise">
+    <header><span class="ico" aria-hidden="true">▲</span><h3>الأسعار ترتفع</h3></header>
+    <div class="body">
+      <div class="chg"><label for="es-rise">تغير سعر إسبانيا خلال المدة:</label><input id="es-rise" type="number" inputmode="numeric" step="1" value="15"> <span class="unit">%</span></div>
+      <div class="refgap">أثره المتوقع على سعرك: <b data-ch="rise">—</b>%</div>
+      <div class="price">السعر بعد <span data-m>4</span> أشهر ≈ <b data-later="rise">—</b> د/لتر</div>
+      <div class="refgap">الفارق عن المرجعي: <b data-refgap="rise">—</b> د/لتر</div>
+      <ul>
+        <li>من يملك قدرة على التخزين فليخزّن جزءًا لا الكل، ويترك جزءًا للسيولة.</li>
+        <li>بع تدريجيًا كلما ارتفع السعر، ولا تنتظر القمة.</li>
+        <li>خزّن في مكان نظيف بعيد عن الحرارة والضوء حتى لا تتراجع الجودة.</li>
+        <li>في المواسم الستة التي ارتفعت فيها الأسعار جاءت الزيادة الكبيرة في آخر الموسم أكثر من أوله.</li>
+      </ul>
+      <div class="sig"><b>الإشارة:</b> ارتفاع سعر إسبانيا، أو أخبار عن نقص في محصولها.</div>
+    </div>
+  </article>
+  <p class="unit" style="margin:0">من أسعار جيان في 13 موسمًا: 6 مواسم انخفض فيها السعر بين أكتوبر وسبتمبر (من 10% إلى 42%)، و6 مواسم ارتفع فيها (من 15% إلى 88%)، وموسم واحد تقريبًا ثابت. وفي الأشهر الأربعة الأولى كان التغير أصغر، وفي بعض المواسم عكس الاتجاه النهائي، ولهذا فالبيع على دفعات أسلم. هذه مراجع للفرضيات وليست وعدًا.</p>
+</section>
+
+<style>
+.range{display:flex;flex-direction:column;gap:6px}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.cash{font-size:17px}
+.cash b{font-family:var(--font-d);font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--muted);font-weight:700;font-size:14px}
+td.n{direction:ltr;text-align:end}
+.pos{color:var(--rise);font-weight:700}
+.neg{color:var(--weak);font-weight:700}
+.zero{color:var(--stable);font-weight:700}
+.msg{background:var(--bg);border-radius:10px;padding:12px;font-size:16px}
+</style>
+<section class="card" id="compare" aria-labelledby="h-cmp">
+  <h2 id="h-cmp">5. قارن: أبيع الآن أم أنتظر؟</h2>
+  <div class="range">
+    <label for="share" style="font-weight:700">الجزء الذي أبيعه الآن: <b id="share-out" style="font-family:var(--font-d)">50%</b></label>
+    <input id="share" type="range" min="0" max="100" step="10" value="50">
+    <div class="cash" id="cash">—</div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>الاحتمال</th><th>السعر لاحقًا (د/لتر)</th><th>المباع الآن (د)</th><th>المباع لاحقًا بعد التخزين (د)</th><th>العائد الكلي (د)</th><th>د لكل لتر</th><th>الفرق عن بيع الكل الآن</th></tr></thead>
+      <tbody>
+        <tr><td>▼ ضعيفة</td><td class="n" id="p-weak">—</td><td class="n" id="n-weak">—</td><td class="n" id="l-weak">—</td><td class="n" id="r-weak">—</td><td class="n" id="pl-weak">—</td><td class="n" id="d-weak">—</td></tr>
+        <tr><td>■ مستقرة</td><td class="n" id="p-stable">—</td><td class="n" id="n-stable">—</td><td class="n" id="l-stable">—</td><td class="n" id="r-stable">—</td><td class="n" id="pl-stable">—</td><td class="n" id="d-stable">—</td></tr>
+        <tr><td>▲ ترتفع</td><td class="n" id="p-rise">—</td><td class="n" id="n-rise">—</td><td class="n" id="l-rise">—</td><td class="n" id="r-rise">—</td><td class="n" id="pl-rise">—</td><td class="n" id="d-rise">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="msg" id="msg">—</div>
+  <p class="unit" style="margin:0">المبالغ بالدينار. المباع الآن = الكمية × الجزء المباع × السعر اليوم. المباع لاحقًا = الكمية × الجزء المتبقي × (السعر لاحقًا − كلفة التخزين × المدة). العائد الكلي = المجموع.</p>
+</section>
+
+<style>
+.hvnote{font-size:15px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;line-height:1.7}
+.yout{font-family:var(--font-d);font-size:22px;font-variant-numeric:tabular-nums;color:var(--accent)}
+tr.best td{background:var(--rise-bg)}
+</style>
+<section class="card" id="harvest" aria-labelledby="h-hv">
+  <h2 id="h-hv">6. أجمع الصابة أم أنتظر؟</h2>
+  <p style="margin:0;color:var(--muted);font-size:16px">اختر نسبة القطوع (لترات الزيت لكل 100 كغ زيتون) كما تعطيها معصرتك، وانظر هل يعوّض ارتفاع القطوع ما تخسره بالانتظار.</p>
+  <div class="grid">
+    <div class="f"><label for="hv-variety">الصنف</label>
+      <select id="hv-variety">
+        <option value="chem">الشملالي</option>
+        <option value="chet">الشتوي</option>
+        <option value="other">صنف آخر</option>
+      </select></div>
+    <div class="f"><label for="hv-kg">كمية الزيتون في الحقل <span class="unit">(كغ)</span></label><input id="hv-kg" type="number" inputmode="numeric" min="0" step="500" value="10000"></div>
+  </div>
+  <div class="hvnote" id="hv-var-note">—</div>
+  <div class="range">
+    <label for="hv-y0" style="font-weight:700">القطوع إن عصرت الآن: <span class="yout" id="hv-y0-out">16</span> <span class="unit">لتر لكل 100 كغ</span></label>
+    <input id="hv-y0" type="range" min="8" max="30" step="0.5" value="16">
+    <small class="unit">اختر قطوعك من أول عصرة جربتها. المعدل التجاري الشائع في تونس نحو 15 إلى 20.</small>
+  </div>
+  <div class="grid">
+    <div class="f"><label for="hv-gain">زيادة القطوع كل شهر انتظار <span class="unit">(نقطة)</span></label><input id="hv-gain" type="number" inputmode="decimal" step="0.5" value="0.5"><small>قيمة للتجربة. ضع 0 إن لم تتوقع زيادة.</small></div>
+    <div class="f"><label for="hv-loss">فقد الثمار كل شهر انتظار <span class="unit">(%)</span></label><input id="hv-loss" type="number" inputmode="decimal" min="0" step="0.5" value="2"><small>سقوط ثمار، برد، ذبابة، سرقة. قيمة للتجربة.</small></div>
+    <div class="f" style="grid-column:1/-1"><label for="hv-sc">اتجاه السعر المفترض</label>
+      <select id="hv-sc">
+        <option value="weak">الأسعار ضعيفة</option>
+        <option value="stable">الأسعار مستقرة</option>
+        <option value="rise">الأسعار ترتفع</option>
+      </select><small>تستعمل نسب التغير المدخلة في قسم الاحتمالات، موزعة على مدة التخزين.</small></div>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>موعد الجمع</th><th>الزيتون (كغ)</th><th>القطوع</th><th>الزيت (لتر)</th><th>السعر (د/لتر)</th><th>العائد (د)</th><th>د لكل كغ زيتون</th><th>الفرق عن الجمع الآن</th></tr></thead>
+      <tbody id="hv-body"></tbody>
+    </table>
+  </div>
+  <div class="msg" id="hv-msg">—</div>
+  <p class="unit" style="margin:0">العائد = الزيتون × (1 − الفقد) × القطوع ÷ 100 × السعر. لم أجد أرقامًا منشورة للقطوع حسب الشهر والمنطقة والصنف، لذلك القطوع مدخل منك. القيم الافتراضية أمثلة للتجربة، والقرار الأدق يعتمد على مؤشر النضج وتحليل الثمار في معصرتك.</p>
+</section>
+
+<style>
+.sigs{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.sigs li{display:flex;gap:10px;align-items:flex-start}
+.sigs .k{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:15px}
+</style>
+<section class="card" aria-labelledby="h-sig">
+  <h2 id="h-sig">7. ثلاث إشارات تتابعها كل أسبوع</h2>
+  <ul class="sigs">
+    <li><span class="k">1</span><span><b>سعر الزيت في إسبانيا</b> (Poolred): إن واصل الانخفاض قوي احتمال الأسعار الضعيفة، وإن ثبت أسابيع فهو الاستقرار، وإن ارتفع فهو الصعود.</span></li>
+    <li><span class="k">2</span><span><b>مخزون إسبانيا</b> (يصدر شهريًا): المخزون الكبير يضغط على الأسعار.</span></li>
+    <li><span class="k">3</span><span><b>سعر التصدير التونسي</b> الشهري (ONAGRI): يتبع السوق العالمية بعد أسابيع قليلة.</span></li>
+  </ul>
+  <div class="msg"><b>في كل الحالات:</b> الزيت المعلَّب يُباع بسعر أعلى (متوسط نحو 16.7 د للكيلوغرام في الأشهر الماضية، مقابل أقل من 14 للتصدير العام)، لكنه لا يمثل إلا 13.7% من الكميات المصدَّرة. التعاون في التعليب فرصة لا تتأثر كثيرًا بدورة الأسعار.</div>
+</section>
+
+<style>
+.foot{color:var(--muted);font-size:14px;line-height:1.7;display:flex;flex-direction:column;gap:6px}
+</style>
+<footer class="foot">
+  <div><b>تنبيه:</b> هذه قراءة للمعطيات المنشورة وليست نصيحة مالية. الاحتمالات ليست توقعات مؤكدة، والحسابات أمثلة تعتمد على الأرقام التي تدخلها.</div>
+  <div>المصادر: المجلس الدولي للزيتون، ONAGRI، Poolred، ISMEA، Business News (ديسمبر 2026). مؤشرات النضج: Lazzez وزملاؤه 2011 (الشملالي)، Hachicha Hbaieb وزملاؤه 2017، Youssef وزملاؤه 2010 (الشتوي). المعدل الشائع للقطوع (15 إلى 20 لتر لكل 100 كغ): مرجع تجاري غير رسمي. معاملات انتقال سعر إسبانيا إلى تونس: حساب تقريبي مني من أسعار جيان (IOC) وأسعار التصدير التونسية (ONAGRI). تحليل الأسعار الشهرية في جيان 2013–2026. السعر المرجعي الوطني (10 د/لتر) قيمة محددة من صاحب الصفحة وليست رقمًا منشورًا من هذه المصادر.</div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
+  var f2=function(n){return (Math.round(n*100)/100).toFixed(2)};
+  var fmtU=function(l){var u=Math.round(l/10)/10;return u%1===0?String(u):u.toFixed(1)};
+  var sgn=function(n){return (n>0?'+':n<0?'−':'')+fmt(Math.abs(n))};
+  var sg2=function(n){var r=Math.round(n*100)/100;return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(2)};
+  function num(id,def){var v=parseFloat($(id).value);return isFinite(v)?v:def}
+  function render(){
+    var P=num('price',0),R=num('ref',10),Q=num('qty',0),M=Math.max(1,num('months',1)),c=num('store',0);
+    var s=num('share',50)/100;
+    var B=Math.max(0,num('es-beta',0.4)),esw=num('es-weak',0),esr=num('es-rise',0);
+    var chg={weak:B*esw,stable:0,rise:B*esr};
+    ['weak','rise'].forEach(function(k){document.querySelectorAll('[data-ch="'+k+'"]').forEach(function(e){var x=Math.round(chg[k]*10)/10;e.textContent=(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1)})});
+    var rc=num('es-recent',0),pB=P*(1+B*rc/100),pLo=P*(1+0.4*rc/100),pHi=P*(1+1*rc/100);
+    $('es-res').textContent=f2(pB);
+    $('es-range').textContent=f2(Math.min(pLo,pHi))+' إلى '+f2(Math.max(pLo,pHi));
+    if(P<=0){$('es-msg').textContent='أدخل سعرك لتظهر الحسابات.';}
+    else if(rc<0){$('es-msg').textContent='إن استمر أثر الانخفاض الإسباني ('+(Math.round(rc*10)/10).toFixed(1)+'%) فقد يتراجع سعرك من '+f2(P)+' إلى ما بين '+f2(Math.min(pLo,pHi))+' و'+f2(Math.max(pLo,pHi))+' د للتر. الانتقال الجزئي هو الأرجح على المدى القصير، والكامل إن بقيت أسعار إسبانيا منخفضة طوال الموسم.';}
+    else if(rc>0){$('es-msg').textContent='إن انتقل جزء من الارتفاع الإسباني ('+(Math.round(rc*10)/10).toFixed(1)+'%) إلى سعرك فقد يرتفع من '+f2(P)+' إلى ما بين '+f2(Math.min(pLo,pHi))+' و'+f2(Math.max(pLo,pHi))+' د للتر.';}
+    else{$('es-msg').textContent='لا تغير في سعر إسبانيا، فلا أثر متوقع على سعرك.';}
+    document.querySelectorAll('[data-m]').forEach(function(e){e.textContent=String(M)});
+    $('share-out').textContent=Math.round(s*100)+'%';
+    /* الفارق عن السعر المرجعي */
+    var g=R-P, pct=R>0?g/R*100:0;
+    var gv=$('gap-val');
+    gv.textContent=sg2(g);
+    gv.className=Math.round(g*100)>0?'dng':'okk';
+    $('gap-note').textContent='د للتر ('+(Math.round(Math.abs(pct)*10)/10).toFixed(1)+'% '+(g>0?'أقل من':g<0?'أعلى من':'مثل')+' المرجعي)';
+    $('gap-bar').style.width=Math.max(0,Math.min(100,R>0?P/R*100:0))+'%';
+    $('gap-ref-l').textContent=f2(R)+' د';
+    var tot=Q*g;
+    if(Q<=0||P<=0||R<=0){$('gap-msg').textContent='أدخل الكمية والسعر لتظهر الحسابات.';}
+    else if(g>0){$('gap-msg').textContent='بسعر '+f2(P)+' د تبلغ مبيعات '+fmt(Q)+' لتر نحو '+fmt(Q*P)+' د، ولو بيعت بالسعر المرجعي ('+f2(R)+' د) لبلغت '+fmt(Q*R)+' د، أي بفارق '+fmt(tot)+' د لا يصل إليك.';}
+    else if(g<0){$('gap-msg').textContent='سعرك أعلى من السعر المرجعي بـ '+f2(-g)+' د للتر، أي ما يعادل '+fmt(-tot)+' د إضافية على '+fmt(Q)+' لتر.';}
+    else{$('gap-msg').textContent='سعرك مطابق للسعر المرجعي.';}
+    $('g-c').textContent=sg2(R-7.75)+' (من '+sg2(R-8.5)+' إلى '+sg2(R-7)+')';
+    $('g-n').textContent=sg2(R-9.25)+' (من '+sg2(R-9.5)+' إلى '+sg2(R-9)+')';
+    var base=Q*P;
+    $('cash').innerHTML='تضمن اليوم: <b>'+fmt(Q*s*P)+'</b> د ('+fmt(Q*s)+' لتر)، ويبقى عندك <b>'+fmt(Q*(1-s))+'</b> لتر للبيع لاحقًا.';
+    var deltas={};
+    ['weak','stable','rise'].forEach(function(k){
+      var later=P*(1+chg[k]/100);
+      var rev=Q*(s*P+(1-s)*(later-c*M));
+      var d=rev-base; deltas[k]=d;
+      document.querySelectorAll('[data-later="'+k+'"]').forEach(function(e){e.textContent=f2(later)});
+      document.querySelectorAll('[data-refgap="'+k+'"]').forEach(function(e){e.textContent=sg2(R-later)});
+      $('p-'+k).textContent=f2(later);
+      $('n-'+k).textContent=fmt(Q*s*P);
+      $('l-'+k).textContent=fmt(Q*(1-s)*(later-c*M));
+      $('r-'+k).textContent=fmt(rev);
+      $('pl-'+k).textContent=Q>0?f2(rev/Q):'—';
+      var de=$('d-'+k);
+      de.textContent=sgn(d);
+      de.className='n '+(Math.round(d)>0?'pos':Math.round(d)<0?'neg':'zero');
+    });
+    var m;
+    if(Q<=0||P<=0){m='أدخل الكمية والسعر لتظهر الحسابات.';}
+    else if(s>=1){m='بعت الكمية كلها الآن: لا مخاطرة على السعر، لكنك لا تستفيد إن ارتفعت الأسعار.';}
+    else{
+      m='عند بيع '+Math.round(s*100)+'% الآن: إن انخفضت الأسعار يكون الفرق '+sgn(deltas.weak)+' د عن بيع الكل الآن، وإن ارتفعت '+sgn(deltas.rise)+' د. كلما بعت جزءًا أكبر الآن قلّت المخاطرة وقلّ الربح المحتمل.';
+    }
+    $('msg').textContent=m;
+    renderHv(P,M,chg);
+  }
+  var VAR_NOTE={
+    chem:'الشملالي: دراسة امتدت أربع سنوات حددت أفضل فترة للجني بين أواخر نوفمبر ومنتصف ديسمبر، عند مؤشر نضج من 2.5 إلى 3.5 (توازن بين كمية الزيت والجودة). التأخر يرفع القطوع غالبًا لكنه يخفض الجودة والبوليفينول.',
+    chet:'الشتوي: تختلف الدراسات في المؤشر الأمثل، من 2 إلى 3 في دراسة، ومن 3 إلى 3.7 في أخرى. التأخر يرفع نسبة الزيت لكنه يخفض البوليفينول تدريجيًا.',
+    other:'صنف آخر: أدخل قطوعك من تجربة معصرتك، وراجع الإرشاد الفلاحي لمؤشر النضج المناسب لصنفك.'
+  };
+  function renderHv(P,M,chg){
+    var kg=num('hv-kg',0),y0=num('hv-y0',16),gain=num('hv-gain',0),loss=num('hv-loss',0)/100;
+    var sc=$('hv-sc').value,ch=chg[sc]||0;
+    $('hv-y0-out').textContent=(Math.round(y0*10)/10).toString();
+    $('hv-var-note').textContent=VAR_NOTE[$('hv-variety').value];
+    var labels=['الآن','بعد شهر','بعد شهرين','بعد 3 أشهر'],rows=[],best=0;
+    for(var k=0;k<4;k++){
+      var y=y0+gain*k,fruit=kg*Math.max(0,1-loss*k),oil=fruit*y/100,price=P*(1+ch/100*k/M),rev=oil*price;
+      rows.push({l:labels[k],y:y,fruit:fruit,oil:oil,p:price,r:rev});
+      if(rev>rows[best].r)best=k;
+    }
+    var html='';
+    rows.forEach(function(r,i){
+      var d=r.r-rows[0].r;
+      html+='<tr'+(i===best?' class="best"':'')+'><td>'+r.l+(i===best?' ★':'')+'</td><td class="n">'+fmt(r.fruit)+'</td><td class="n">'+(Math.round(r.y*10)/10).toFixed(1)+'</td><td class="n">'+fmt(r.oil)+'</td><td class="n">'+f2(r.p)+'</td><td class="n">'+fmt(r.r)+'</td><td class="n">'+(kg>0?f2(r.r/kg):'—')+'</td><td class="n '+(Math.round(d)>0?'pos':Math.round(d)<0?'neg':'zero')+'">'+(i===0?'—':sgn(d))+'</td></tr>';
+    });
+    $('hv-body').innerHTML=html;
+    var m;
+    if(kg<=0||P<=0){m='أدخل كمية الزيتون والسعر لتظهر الحسابات.';}
+    else{
+      var p1=rows[1].p,need=p1>0?y0*P/(p1*Math.max(0.0001,1-loss)):0;
+      if(best===0){m='حسب فرضياتك يُفضَّل جمع الصابة الآن: الانتظار لا يعوّض الفقد وتغير السعر. لتعادل الانتظار شهرًا يلزم أن يبلغ القطوع '+(Math.round(need*10)/10).toFixed(1)+' بدل '+(Math.round((y0+gain)*10)/10).toFixed(1)+' المفترض.';}
+      else{
+        var gd=rows[best].r-rows[0].r,rel=rows[0].r>0?gd/rows[0].r*100:0;
+        if(rel<2){m='الفارق في أفضل حالة نحو '+fmt(gd)+' د ('+(Math.round(rel*10)/10).toFixed(1)+'%)، وهو أصغر من هامش الخطأ في تقدير القطوع والسعر. الأسلم الجمع عند نضج الثمار دون مجازفة.';}
+        else{m='حسب فرضياتك يعطي الانتظار حتى «'+rows[best].l+'» أعلى عائد، بزيادة '+fmt(gd)+' د ('+(Math.round(rel*10)/10).toFixed(1)+'%) عن الجمع الآن. لا تنتظر إن لم تتأكد من القطوع في معصرتك، ولا تنتظر إن توقعت أمطارًا أو بردًا يسقطان الثمار.';}
+      }
+    }
+    $('hv-msg').textContent=m;
+  }
+  $('region').addEventListener('change',function(){
+    var v=$('region').value;
+    if(v!=='custom'){$('price').value=v;}
+    render();
+  });
+  $('es-beta-sel').addEventListener('change',function(){
+    var v=$('es-beta-sel').value;
+    if(v!=='custom'){$('es-beta').value=v;}
+    render();
+  });
+  $('es-beta').addEventListener('input',function(){
+    var v=parseFloat($('es-beta').value),o=$('es-beta-sel').options,match=false;
+    for(var i=0;i<o.length;i++){if(o[i].value!=='custom'&&parseFloat(o[i].value)===v)match=true}
+    $('es-beta-sel').value=match?String(v===1?'1':v):'custom';
+  });
+  ['price','ref','qty','months','store','share','es-recent','es-beta','es-weak','es-rise','hv-variety','hv-kg','hv-y0','hv-gain','hv-loss','hv-sc'].forEach(function(id){
+    $(id).addEventListener('input',function(){
+      if(id==='price'){var o=$('region').options,match=false;for(var i=0;i<o.length;i++){if(o[i].value!=='custom'&&parseFloat(o[i].value)===parseFloat($('price').value))match=true}
+        if(!match)$('region').value='custom';}
+      render();
+    });
+  });
+  render();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
